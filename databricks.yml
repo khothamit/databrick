@@ -1,0 +1,31 @@
+bundle:
+  name: adventure_works_pipeline
+
+resources:
+  jobs:
+    full_chain:
+      name: full_chain
+      tasks:
+        - task_key: load_csv_to_bronze
+          notebook_task:
+            notebook_path: /Workspace/Users/khothamit2000@gmail.com/tocken/Raw to Bronze.ipynb
+
+        - task_key: bronze_to_silver
+          depends_on:
+            - task_key: load_csv_to_bronze
+          notebook_task:
+            notebook_path: /Workspace/Users/khothamit2000@gmail.com/tocken/Bronze to Silver.ipynb
+
+        - task_key: silver_to_gold
+          depends_on:
+            - task_key: bronze_to_silver
+          notebook_task:
+            notebook_path: /Workspace/Users/khothamit2000@gmail.com/tocken/Silver to Gold.ipynb
+
+targets:
+  dev:
+    mode: development
+    default: true
+
+  prod:
+    mode: production

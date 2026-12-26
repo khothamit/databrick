@@ -1,0 +1,495 @@
+{
+  "datasets": [
+    {
+      "name": "taxi_predictions",
+      "displayName": "Taxi Fare Predictions",
+      "config": {
+        "version": "1.1",
+        "source": "workspace.default.taxi_fare_predictions",
+        "dimensions": [
+          {
+            "name": "pickup_zip",
+            "expr": "pickup_zip"
+          },
+          {
+            "name": "pickup_time",
+            "expr": "tpep_pickup_datetime"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Actual Revenue",
+            "expr": "SUM(actual_fare)",
+            "format": {
+              "type": "currency",
+              "currencyCode": "USD",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 2.0
+              }
+            }
+          },
+          {
+            "name": "Predicted Revenue",
+            "expr": "SUM(predicted_fare)",
+            "format": {
+              "type": "currency",
+              "currencyCode": "USD",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 2.0
+              }
+            }
+          },
+          {
+            "name": "Avg Deviation",
+            "expr": "AVG(deviation)",
+            "format": {
+              "type": "currency",
+              "currencyCode": "USD",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 3.0
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "top_errors",
+      "displayName": "Top 20 Prediction Errors",
+      "queryLines": [
+        "SELECT tpep_pickup_datetime AS pickup_time,\n",
+        "       pickup_zip,\n",
+        "       dropoff_zip,\n",
+        "       trip_distance,\n",
+        "       actual_fare,\n",
+        "       predicted_fare,\n",
+        "       deviation,\n",
+        "       ABS(deviation) AS error\n",
+        "FROM workspace.default.taxi_fare_predictions\n",
+        "ORDER BY error DESC\n",
+        "LIMIT 20"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "main",
+      "displayName": "Revenue & Driver Coaching",
+      "layout": [
+        {
+          "widget": {
+            "name": "page_title",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## NYC Taxi Manager Dashboard\n",
+                "Fare model performance for the held-out test period (Feb 18–29, 2016). Deviation = predicted − actual fare; positive means the model overpredicted.\n"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "total_actual_revenue",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "taxi_predictions",
+                  "fields": [
+                    {
+                      "name": "actual_revenue",
+                      "expression": "MEASURE(`Actual Revenue`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Total Actual Revenue",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "actual_revenue",
+                  "displayName": "Total Actual Revenue",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "USD",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "total_predicted_revenue",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "taxi_predictions",
+                  "fields": [
+                    {
+                      "name": "predicted_revenue",
+                      "expression": "MEASURE(`Predicted Revenue`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Total Predicted Revenue",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "predicted_revenue",
+                  "displayName": "Total Predicted Revenue",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "USD",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "avg_deviation_counter",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "taxi_predictions",
+                  "fields": [
+                    {
+                      "name": "avg_deviation",
+                      "expression": "MEASURE(`Avg Deviation`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Average Deviation",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "avg_deviation",
+                  "displayName": "Average Deviation",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "USD",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 3
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 2,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "deviation_by_zip",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "taxi_predictions",
+                  "fields": [
+                    {
+                      "name": "pickup_zip",
+                      "expression": "`pickup_zip`"
+                    },
+                    {
+                      "name": "avg_deviation",
+                      "expression": "MEASURE(`Avg Deviation`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "title": "Average Deviation by Pickup Zip",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "pickup_zip",
+                  "displayName": "Pickup Zip",
+                  "scale": {
+                    "type": "categorical",
+                    "categorySize": {
+                      "type": "number-of-categories",
+                      "number": 15
+                    },
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "avg_deviation"
+                      }
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "avg_deviation",
+                  "displayName": "Avg Deviation ($)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 6,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "daily_revenue",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "taxi_predictions",
+                  "fields": [
+                    {
+                      "name": "day",
+                      "expression": "DATE_TRUNC('DAY', `pickup_time`)"
+                    },
+                    {
+                      "name": "actual_revenue",
+                      "expression": "MEASURE(`Actual Revenue`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "frame": {
+                "title": "Daily Revenue (Actual)",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "day",
+                  "displayName": "Day",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "actual_revenue",
+                  "displayName": "Revenue ($)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 5,
+            "width": 6,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "top_error_trips",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "top_errors",
+                  "fields": [
+                    {
+                      "name": "pickup_time",
+                      "expression": "`pickup_time`"
+                    },
+                    {
+                      "name": "pickup_zip",
+                      "expression": "`pickup_zip`"
+                    },
+                    {
+                      "name": "dropoff_zip",
+                      "expression": "`dropoff_zip`"
+                    },
+                    {
+                      "name": "trip_distance",
+                      "expression": "`trip_distance`"
+                    },
+                    {
+                      "name": "actual_fare",
+                      "expression": "`actual_fare`"
+                    },
+                    {
+                      "name": "predicted_fare",
+                      "expression": "`predicted_fare`"
+                    },
+                    {
+                      "name": "deviation",
+                      "expression": "`deviation`"
+                    },
+                    {
+                      "name": "error",
+                      "expression": "`error`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "frame": {
+                "title": "20 Trips with Largest Prediction Error",
+                "showTitle": true
+              },
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "pickup_time",
+                    "displayName": "Pickup Time"
+                  },
+                  {
+                    "fieldName": "pickup_zip",
+                    "displayName": "Pickup Zip"
+                  },
+                  {
+                    "fieldName": "dropoff_zip",
+                    "displayName": "Dropoff Zip"
+                  },
+                  {
+                    "fieldName": "trip_distance",
+                    "displayName": "Distance (mi)"
+                  },
+                  {
+                    "fieldName": "actual_fare",
+                    "displayName": "Actual Fare"
+                  },
+                  {
+                    "fieldName": "predicted_fare",
+                    "displayName": "Predicted Fare"
+                  },
+                  {
+                    "fieldName": "deviation",
+                    "displayName": "Deviation"
+                  },
+                  {
+                    "fieldName": "error",
+                    "displayName": "Abs Error"
+                  }
+                ],
+                "rowOrder": [
+                  {
+                    "by": "column-reversed",
+                    "field": {
+                      "index": 7
+                    }
+                  }
+                ]
+              },
+              "displayRowNumbers": true,
+              "rowsPerPage": 20,
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 13,
+            "width": 12,
+            "height": 9
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ]
+}
